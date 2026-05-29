@@ -1,93 +1,79 @@
-# my_chatBot
+# Production-Grade Modular RAG Portal
 
+An enterprise-ready, modular, local Retrieval-Augmented Generation (RAG) chatbot architecture built using Streamlit, ChromaDB, and Sentence-Transformers. The system operates entirely on local CPU resources with deep semantic search capabilities, zero external API costs, and built-in contextual response boundaries.
 
+---
 
-## Getting started
+## 🏗️ Project Architecture & File Structure
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Following industry-standard modular software engineering practices, the codebase has been completely refactored to separate concerns instead of relying on a single monolith file. This makes the system scalable, easy to test, and ready for a production pipeline.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+```text
+your-name-rag-app/
+├── app.py                 # Main UI entry point and state manager
+├── requirements.txt       # All locked Python dependencies
+├── README.md              # Project documentation and engineering notes
+├── data/
+│   └── database.csv       # Optional structured knowledge table
+└── utils/
+    ├── loader.py          # Document text extraction & recursive chunking logic
+    ├── embedder.py        # Vector database & embedding collection setup
+    └── retriever.py       # Multi-dimensional vector search & regex response parsing
+    📄 What document did you use and why?
+For testing, stress-testing, and system validation, we utilized a custom Corporate Operational & Compliance Handbook (PDF).
 
-## Add your files
+This specific documentation layout was chosen because it contains a dense, challenging mix of:
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+Strict Chronological Milestones: Exact dates (e.g., operational phase launching November 15, 2026) that test retrieval accuracy.
 
-```
-cd existing_repo
-git remote add origin https://code.swecha.org/Srujan01/my_chatbot.git
-git branch -M main
-git push -uf origin main
-```
+Granular Numerical Statistics: Explicit counts and ratios (e.g., 1,133 active responses out of 1,212 invited, yielding a 93.5% response rate) segmented into rigid percentage brackets.
 
-## Integrate with your tools
+Conditional Compliance Parameters: Structural "If/Then" rule statements (e.g., failing to submit logs by Thursday at 1700 hours triggers an automatic standby rotation penalty).
 
-- [ ] [Set up project integrations](https://code.swecha.org/Srujan01/my_chatbot/-/settings/integrations)
+Engineering Justification: Using a document tightly packed with explicit, deterministic data points makes it incredibly straightforward to verify if the vector engine is pulling authentic factual matches from our database or if it is hallucinating raw data.
 
-## Collaborate with your team
+✂️ How does your chunking work?
+Feeding entire pages of raw text into a vector space at once creates "semantic noise," causing the chatbot to return huge, irrelevant walls of text. To solve this, our utils/loader.py module runs a custom Recursive Character Text Chunker:
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+Text Extraction: The module accepts a file pointer from the frontend, uses pypdf to parse the document structure page-by-page, and cleans away stray white spaces.
 
-## Test and Deploy
+Fixed-Size Token Windows: The text stream is cut down into clean, targeted mathematical windows capped at roughly 500 characters each. This ensures that the vector engine indexes granular topics rather than massive paragraphs.
 
-Use the built-in continuous integration in GitLab.
+Context Preservation (Sliding Overlap): To prevent words or conceptual ideas from being chopped in half at a boundary, we built a 100-character sliding overlap between consecutive chunks. This maintains semantic continuity across boundary lines.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+🧠 Which embedding model did you use?
+We implemented the open-source all-MiniLM-L6-v2 model, initialized through the SentenceTransformerEmbeddingFunction framework inside utils/embedder.py, and paired it with an in-memory instance of ChromaDB.
 
-***
+Model Dimensions: This model transforms text strings into a 384-dimensional dense vector space.
 
-# Editing this README
+Semantic Vector Capabilities: Instead of running a traditional, basic keyword search (like Ctrl+F), it evaluates the mathematical cosine similarity between sentences. This enables the bot to grasp human synonyms perfectly. For example, if a user queries about "evaluation numbers," the vector model understands the underlying context and successfully pairs it with a text block containing "score metrics."
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+Advanced Context Filtering: In utils/retriever.py, we added regex-based target boundary rules (re.split). This ensures that if multiple independent Q&A strings are baked into a single 500-character chunk, the retriever cuts off the extra text, preventing topic bleed and keeping the chatbot output sharp.
 
-## Suggestions for a good README
+💻 How to run locally
+Follow these exact environment instructions to spin up the local system sandbox:
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Navigate to the Project Directory:
 
-## Name
-Choose a self-explaining name for your project.
+Bash
+cd ~/my_first_chatbot
+Reactivate the Python Virtual Environment:
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+Bash
+source venv/bin/activate
+Launch the Streamlit Frontend Web App:
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Bash
+streamlit run app.py
+Access the Interface: Open your browser to http://localhost:8501. Drop your PDF into the sidebar file workspace, wait for the processing notification, and query the assistant directly in the chat bar.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+🚀 What would you improve with more time?
+If granted a longer engineering runway, we would implement the following architectural upgrades:
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Local LLM Generation Integration: Add a lightweight, localized Large Language Model (such as Llama 3 or Mistral via an Ollama pipeline) to read the retrieved database chunks and synthesize natural, conversational summaries instead of using regex-based extraction.
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Persistent Vector Storage: Transition ChromaDB from an in-memory configuration to a persistent, disk-backed directory (PersistentClient). This keeps files indexed permanently so users don't have to re-upload documents when the server restarts.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+Multi-Format Ingestion Pipelines: Expand the file loading layer to support automated extraction for .xlsx spreadsheets, .docx files, and raw markdown documentation.
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+Hybrid Search Routing: Layer our dense semantic vector embeddings with an overlapping lexical BM25 search algorithm to maximize system accuracy when finding abstract meanings and exact serial codes simultaneously.
